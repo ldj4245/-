@@ -124,7 +124,8 @@ export default function StatsPage() {
                   paddingAngle={3}
                   label={(props) => {
                     const name = props.name as string;
-                    const pct = ((props.percent ?? 0) * 100).toFixed(0);
+                    const total = genres.reduce((sum, g) => sum + g.count, 0);
+                    const pct = total > 0 ? ((props.value / total) * 100).toFixed(0) : "0";
                     return `${name} ${pct}%`;
                   }}
                 >
