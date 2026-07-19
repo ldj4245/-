@@ -84,7 +84,7 @@ export function ReadingHeatmap({ days, compact = false }: Props) {
 
         {/* 월 라벨 + 잔디 그리드 영역 */}
         <div className="flex-1 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
-          <div className="inline-flex flex-col min-w-full">
+          <div className="inline-flex flex-col w-max">
             {/* 월 라벨 행 */}
             {!compact && (
               <div className="relative mb-1.5 select-none text-[10px] text-muted-foreground/75 font-semibold" style={{ height: "18px" }}>
@@ -106,8 +106,8 @@ export function ReadingHeatmap({ days, compact = false }: Props) {
             <div
               className="inline-grid gap-[4px] p-0.5"
               style={{
-                gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))`,
-                gridTemplateRows: "repeat(7, minmax(0, 1fr))",
+                gridTemplateColumns: `repeat(${weeks.length}, auto)`,
+                gridTemplateRows: "repeat(7, auto)",
                 gridAutoFlow: "column",
               }}
             >

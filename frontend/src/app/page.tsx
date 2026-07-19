@@ -225,19 +225,33 @@ function HomeContent({
             <div className="grid h-full gap-0 md:grid-cols-[220px_minmax(0,1fr)]">
               <Link
                 href={`/books/${currentBook.id}`}
-                className="relative block min-h-[320px] bg-muted/30 md:min-h-full border-r border-border/40"
+                className="relative flex items-center justify-center bg-muted/15 p-6 md:p-8 border-r border-border/40 min-h-[320px] md:min-h-full overflow-hidden"
               >
-                {currentBook.book.coverUrl ? (
-                  <Image
-                    src={currentBook.book.coverUrl}
-                    alt={currentBook.book.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 220px"
-                    unoptimized
+                {/* 책 표지 기반의 은은한 블러 배경 효과 (고급스러운 깊이감 제공) */}
+                {currentBook.book.coverUrl && (
+                  <div
+                    className="absolute inset-0 opacity-15 blur-xl select-none pointer-events-none scale-110"
+                    style={{
+                      backgroundImage: `url(${currentBook.book.coverUrl})`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
                   />
+                )}
+                
+                {currentBook.book.coverUrl ? (
+                  <div className="relative w-[150px] h-[220px] sm:w-[160px] sm:h-[240px] shadow-[0_12px_24px_rgba(0,0,0,0.22)] rounded-md overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_16px_32px_rgba(0,0,0,0.3)] z-10">
+                    <Image
+                      src={currentBook.book.coverUrl}
+                      alt={currentBook.book.title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 150px, 160px"
+                      unoptimized
+                    />
+                  </div>
                 ) : (
-                  <div className="flex h-full min-h-[320px] items-center justify-center px-6 text-center text-sm font-medium text-muted-foreground bg-gradient-to-br from-primary/5 to-muted">
+                  <div className="flex w-[150px] h-[220px] sm:w-[160px] sm:h-[240px] items-center justify-center px-6 text-center text-sm font-medium text-muted-foreground bg-gradient-to-br from-primary/5 to-muted shadow-md rounded-md border border-border/40 z-10">
                     표지 없음
                   </div>
                 )}
