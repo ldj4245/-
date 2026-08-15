@@ -70,25 +70,49 @@ function TodayDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    void Promise.all([
-      getHabitSummary(),
-      getStatsSummary(),
-      getMonthlyStats(),
-      getHeatmap(),
-      listUserBooks({ sort: "recent" }),
-    ]).then(async ([habitSummary, statsSummary, monthlyStats, heatmapDays, userBooks]) => {
-      setHabit(habitSummary);
-      setSummary(statsSummary);
-      setMonthly(monthlyStats);
-      setHeatmap(heatmapDays);
-      setBooks(userBooks);
-      const current =
-        userBooks.find((book) => book.status === "READING") ?? userBooks[0];
-      if (current) {
-        setRecentNotes((await listPageNotes(current.id)).slice(0, 3));
+    const fetchAll = async () => {
+      try {
+        const [
+          habitRes,
+          statsRes,
+          monthlyRes,
+          heatmapRes,
+          booksRes,
+        ] = await Promise.allSettled([
+          getHabitSummary(),
+          getStatsSummary(),
+          getMonthlyStats(),
+          getHeatmap(),
+          listUserBooks({ sort: "recent" }),
+        ]);
+
+        if (habitRes.status === "fulfilled") setHabit(habitRes.value);
+        if (statsRes.status === "fulfilled") setSummary(statsRes.value);
+        if (monthlyRes.status === "fulfilled") setMonthly(monthlyRes.value);
+        if (heatmapRes.status === "fulfilled") setHeatmap(heatmapRes.value);
+
+        let loadedBooks: UserBook[] = [];
+        if (booksRes.status === "fulfilled") {
+          loadedBooks = booksRes.value;
+          setBooks(loadedBooks);
+        }
+
+        const current =
+          loadedBooks.find((book) => book.status === "READING") ?? loadedBooks[0];
+        if (current) {
+          try {
+            const notes = await listPageNotes(current.id);
+            setRecentNotes(notes.slice(0, 3));
+          } catch {}
+        }
+      } catch (e) {
+        console.error("데이터 로드 실패:", e);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
-    });
+    };
+
+    void fetchAll();
   }, []);
 
   const currentBook = useMemo(

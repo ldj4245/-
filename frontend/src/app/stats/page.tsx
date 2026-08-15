@@ -33,16 +33,16 @@ export default function StatsPage() {
   const [heatmap, setHeatmap] = useState<HeatmapDay[]>([]);
 
   useEffect(() => {
-    void Promise.all([
+    void Promise.allSettled([
       getStatsSummary(),
       getMonthlyStats(),
       getGenreStats(),
       getHeatmap(),
     ]).then(([s, m, g, h]) => {
-      setSummary(s);
-      setMonthly(m);
-      setGenres(g);
-      setHeatmap(h);
+      if (s.status === "fulfilled") setSummary(s.value);
+      if (m.status === "fulfilled") setMonthly(m.value);
+      if (g.status === "fulfilled") setGenres(g.value);
+      if (h.status === "fulfilled") setHeatmap(h.value);
     });
   }, []);
 

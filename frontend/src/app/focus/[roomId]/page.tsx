@@ -56,11 +56,27 @@ export default function FocusRoomPage({ params }: PageProps) {
   ]);
 
   useEffect(() => {
-    void Promise.all([getFocusRoom(roomId), listUserBooks()]).then(([roomData, userBooks]) => {
-      setRoom(roomData);
-      setBooks(userBooks);
-      const current = userBooks.find((b) => b.status === "READING") ?? userBooks[0];
-      setSelectedBook(current);
+    void Promise.allSettled([getFocusRoom(roomId), listUserBooks()]).then(([roomRes, booksRes]) => {
+      if (roomRes.status === "fulfilled") {
+        setRoom(roomRes.value);
+      } else {
+        // 기본 룸 fallback
+        setRoom({
+          roomId,
+          name: roomId === "cafe" ? "심야 카페" : roomId === "forest" ? "자연의 숲" : "빗소리 서재",
+          description: "조용하고 아늑한 몰입 공간에서 책을 읽어보세요.",
+          theme: (roomId === "cafe" || roomId === "forest" ? roomId : "rain") as "rain" | "cafe" | "forest",
+          icon: "Timer",
+          participantCount: 3,
+          participants: [],
+        });
+      }
+
+      if (booksRes.status === "fulfilled") {
+        setBooks(booksRes.value);
+        const current = booksRes.value.find((b) => b.status === "READING") ?? booksRes.value[0];
+        setSelectedBook(current);
+      }
     });
   }, [roomId]);
 
