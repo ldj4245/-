@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CloudRain, Coffee, Trees, Users, ArrowRight, Sparkles, Timer } from "lucide-react";
+import { CloudRain, Flame, Trees, Users, ArrowRight, Sparkles, Timer } from "lucide-react";
 import { getFocusRooms } from "@/lib/api/client";
 import type { FocusRoom } from "@/types";
 
@@ -16,11 +16,11 @@ const THEME_STYLES: Record<
     iconBg: "bg-sky-500/15 text-sky-600 dark:text-sky-400",
     border: "hover:border-sky-500/30",
   },
-  cafe: {
-    gradient: "from-amber-600/10 via-orange-500/5 to-transparent",
-    accent: "text-amber-700 dark:text-amber-400",
-    iconBg: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-    border: "hover:border-amber-500/30",
+  fire: {
+    gradient: "from-orange-600/15 via-amber-500/10 to-transparent",
+    accent: "text-orange-600 dark:text-orange-400",
+    iconBg: "bg-orange-500/15 text-orange-600 dark:text-orange-400",
+    border: "hover:border-orange-500/30",
   },
   forest: {
     gradient: "from-emerald-600/10 via-teal-500/5 to-transparent",
@@ -32,7 +32,7 @@ const THEME_STYLES: Record<
 
 const THEME_ICONS = {
   rain: CloudRain,
-  cafe: Coffee,
+  fire: Flame,
   forest: Trees,
 };
 

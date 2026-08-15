@@ -21,9 +21,9 @@ public class FocusRoomManager {
     }
 
     private void initDefaultRooms() {
-        addMeta("rain", "빗소리 서재", "창밖으로 떨어지는 빗소리와 함께 깊이 몰입하는 시간", "rain", "CloudRain");
-        addMeta("cafe", "심야 카페", "은은한 재즈와 따뜻한 화이트 노이즈가 머무는 공간", "cafe", "Coffee");
-        addMeta("forest", "자연의 숲", "상쾌한 바람 소리와 함께 마음을 차분히 가라앉히는 서재", "forest", "Trees");
+        addMeta("rain", "빗소리 서재", "창밖으로 떨어지는 차분한 빗소리와 함께 몰입하는 서재", "rain", "CloudRain");
+        addMeta("fire", "따뜻한 벽난로", "타닥타닥 타오르는 포근한 장작불 소리와 함께 깊이 빠져드는 공간", "fire", "Flame");
+        addMeta("forest", "자연의 숲", "상쾌한 숲속 바람과 새소리로 마음을 가라앉히는 서재", "forest", "Trees");
     }
 
     private void addMeta(String roomId, String name, String description, String theme, String icon) {

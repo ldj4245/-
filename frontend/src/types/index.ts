@@ -113,7 +113,7 @@ export interface FocusRoom {
   roomId: string;
   name: string;
   description: string;
-  theme: "rain" | "cafe" | "forest";
+  theme: "rain" | "fire" | "forest";
   icon: string;
   participantCount: number;
   participants: FocusParticipant[];

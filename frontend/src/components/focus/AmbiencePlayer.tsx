@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, Play, Pause, CloudRain, Coffee, Trees } from "lucide-react";
+import { Volume2, VolumeX, Play, Pause, CloudRain, Flame, Trees } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type Theme = "rain" | "cafe" | "forest";
+type Theme = "rain" | "fire" | "forest";
 
 interface Props {
   theme: Theme;
@@ -14,7 +14,7 @@ interface Props {
 // Next.js public 정적 오디오 파일 경로 (CORS 제한 없음, 100% 영구 로컬 서빙)
 const LOCAL_AUDIO_SOURCES: Record<Theme, string> = {
   rain: "/sounds/rain.mp3",
-  cafe: "/sounds/cafe.mp3",
+  fire: "/sounds/fire.mp3",
   forest: "/sounds/forest.mp3",
 };
 
@@ -84,12 +84,12 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
 
   const themeIcons = {
     rain: CloudRain,
-    cafe: Coffee,
+    fire: Flame,
     forest: Trees,
   };
   const themeLabels = {
     rain: "창밖 빗소리",
-    cafe: "심야 카페 소음",
+    fire: "타닥타닥 벽난로",
     forest: "숲속 새소리",
   };
 

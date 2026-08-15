@@ -63,9 +63,9 @@ export default function FocusRoomPage({ params }: PageProps) {
         // 기본 룸 fallback
         setRoom({
           roomId,
-          name: roomId === "cafe" ? "심야 카페" : roomId === "forest" ? "자연의 숲" : "빗소리 서재",
+          name: roomId === "fire" ? "따뜻한 벽난로" : roomId === "forest" ? "자연의 숲" : "빗소리 서재",
           description: "조용하고 아늑한 몰입 공간에서 책을 읽어보세요.",
-          theme: (roomId === "cafe" || roomId === "forest" ? roomId : "rain") as "rain" | "cafe" | "forest",
+          theme: (roomId === "fire" || roomId === "forest" ? roomId : "rain") as "rain" | "fire" | "forest",
           icon: "Timer",
           participantCount: 3,
           participants: [],
