@@ -11,145 +11,70 @@ interface Props {
   autoPlay?: boolean;
 }
 
+// 구글/공공 CDN 제공의 검증된 고음질 실제 녹음 앰비언스 사운드 소스
+const AUDIO_SOURCES: Record<Theme, string> = {
+  rain: "https://actions.google.com/sounds/v1/weather/rain_heavy.ogg",
+  cafe: "https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg",
+  forest: "https://actions.google.com/sounds/v1/ambiences/forest_birds.ogg",
+};
+
 export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [volume, setVolume] = useState(0.4);
   const [isMuted, setIsMuted] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const noiseSourceRef = useRef<AudioNode | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Web Audio Synth 엔진 초기화
   useEffect(() => {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
+    // 기존 오디오 정지
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
 
-    const ctx = new AudioContextClass();
-    audioCtxRef.current = ctx;
+    const audio = new Audio(AUDIO_SOURCES[theme]);
+    audio.loop = true;
+    audio.volume = isMuted ? 0 : volume;
 
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(isMuted ? 0 : volume, ctx.currentTime);
-    masterGain.connect(ctx.destination);
-    gainNodeRef.current = masterGain;
+    audio.addEventListener("canplaythrough", () => {
+      setIsLoaded(true);
+    });
+
+    audioRef.current = audio;
 
     if (isPlaying) {
-      startSound(theme, ctx, masterGain);
+      void audio.play().catch(() => {
+        // 브라우저 자동재생 정책으로 막힌 경우
+        setIsPlaying(false);
+      });
     }
 
     return () => {
-      stopSound();
-      void ctx.close();
+      audio.pause();
+      audioRef.current = null;
     };
   }, [theme]);
 
-  // 볼륨 변경 시
+  // 볼륨 / 음소거 변경 반영
   useEffect(() => {
-    if (gainNodeRef.current && audioCtxRef.current) {
-      gainNodeRef.current.gain.setTargetAtTime(
-        isMuted ? 0 : volume,
-        audioCtxRef.current.currentTime,
-        0.05
-      );
+    if (audioRef.current) {
+      audioRef.current.volume = isMuted ? 0 : volume;
     }
   }, [volume, isMuted]);
 
-  const startSound = (currentTheme: Theme, ctx: AudioContext, dest: GainNode) => {
-    stopSound();
-
-    if (ctx.state === "suspended") {
-      void ctx.resume();
-    }
-
-    // 1. 핑크 노이즈 버퍼 생성 (부드러운 앰비언스 베이스)
-    const bufferSize = ctx.sampleRate * 3; // 3초 버퍼 루프
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-      output[i] *= 0.11;
-      b6 = white * 0.115926;
-    }
-
-    const whiteNoise = ctx.createBufferSource();
-    whiteNoise.buffer = noiseBuffer;
-    whiteNoise.loop = true;
-
-    // 2. 테마별 필터 구성
-    if (currentTheme === "rain") {
-      // 빗소리: Lowpass 필터 (850Hz) + Highpass (120Hz)
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(850, ctx.currentTime);
-
-      const hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.setValueAtTime(120, ctx.currentTime);
-
-      whiteNoise.connect(lp);
-      lp.connect(hp);
-      hp.connect(dest);
-    } else if (currentTheme === "cafe") {
-      // 심야 카페: 둔탁한 배경 웅성거림 (Lowpass 350Hz) + 은은한 서브톤
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(380, ctx.currentTime);
-
-      const osc = ctx.createOscillator();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(110, ctx.currentTime); // A2 서브톤
-
-      const oscGain = ctx.createGain();
-      oscGain.gain.setValueAtTime(0.08, ctx.currentTime);
-      osc.connect(oscGain);
-      oscGain.connect(dest);
-      osc.start();
-
-      whiteNoise.connect(lp);
-      lp.connect(dest);
-    } else {
-      // 자연의 숲: 바람소리 (Bandpass 450Hz)
-      const bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(450, ctx.currentTime);
-      bp.Q.setValueAtTime(1.2, ctx.currentTime);
-
-      whiteNoise.connect(bp);
-      bp.connect(dest);
-    }
-
-    whiteNoise.start();
-    noiseSourceRef.current = whiteNoise;
-  };
-
-  const stopSound = () => {
-    if (noiseSourceRef.current) {
-      try {
-        (noiseSourceRef.current as AudioBufferSourceNode).stop();
-      } catch {}
-      noiseSourceRef.current.disconnect();
-      noiseSourceRef.current = null;
-    }
-  };
-
   const togglePlay = () => {
-    if (!audioCtxRef.current || !gainNodeRef.current) return;
+    if (!audioRef.current) return;
 
     if (isPlaying) {
-      stopSound();
+      audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      startSound(theme, audioCtxRef.current, gainNodeRef.current);
-      setIsPlaying(true);
+      void audioRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch((e) => {
+        console.error("Audio playback error:", e);
+      });
     }
   };
 
@@ -159,9 +84,9 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
     forest: Trees,
   };
   const themeLabels = {
-    rain: "빗소리 앰비언스",
-    cafe: "심야 카페 노이즈",
-    forest: "숲속 바람소리",
+    rain: "창밖 빗소리",
+    cafe: "심야 카페 소음",
+    forest: "숲속 새소리",
   };
 
   const CurrentIcon = themeIcons[theme];
@@ -190,6 +115,7 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
           type="button"
           onClick={() => setIsMuted(!isMuted)}
           className="text-muted-foreground hover:text-foreground transition-colors"
+          title={isMuted ? "음소거 해제" : "음소거"}
         >
           {isMuted || volume === 0 ? (
             <VolumeX className="size-4" />
