@@ -11,15 +11,15 @@ interface Props {
   autoPlay?: boolean;
 }
 
-// 구글/공공 CDN 제공의 검증된 고음질 실제 녹음 앰비언스 사운드 소스
-const AUDIO_SOURCES: Record<Theme, string> = {
-  rain: "https://actions.google.com/sounds/v1/weather/rain_heavy.ogg",
-  cafe: "https://actions.google.com/sounds/v1/ambiences/coffee_shop.ogg",
-  forest: "https://actions.google.com/sounds/v1/ambiences/forest_birds.ogg",
+// Next.js public 정적 오디오 파일 경로 (CORS 제한 없음, 100% 영구 로컬 서빙)
+const LOCAL_AUDIO_SOURCES: Record<Theme, string> = {
+  rain: "/sounds/rain.mp3",
+  cafe: "/sounds/cafe.mp3",
+  forest: "/sounds/forest.mp3",
 };
 
 export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.4);
   const [isMuted, setIsMuted] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -27,14 +27,15 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // 기존 오디오 정지
+    // 기존 오디오 정리
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
     }
 
-    const audio = new Audio(AUDIO_SOURCES[theme]);
+    const audio = new Audio(LOCAL_AUDIO_SOURCES[theme]);
     audio.loop = true;
+    audio.preload = "auto";
     audio.volume = isMuted ? 0 : volume;
 
     audio.addEventListener("canplaythrough", () => {
@@ -43,9 +44,12 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
 
     audioRef.current = audio;
 
-    if (isPlaying) {
-      void audio.play().catch(() => {
-        // 브라우저 자동재생 정책으로 막힌 경우
+    // 만약 autoPlay가 켜져 있으면 자동 재생 시도 (브라우저 정책으로 실패 시 사용자 클릭 대기)
+    if (autoPlay) {
+      void audio.play().then(() => {
+        setIsPlaying(true);
+      }).catch(() => {
+        // 브라우저 Autoplay 차단 시 안전하게 정지 상태 유지
         setIsPlaying(false);
       });
     }
@@ -56,7 +60,7 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
     };
   }, [theme]);
 
-  // 볼륨 / 음소거 변경 반영
+  // 볼륨 및 음소거 변경 실시간 반영
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = isMuted ? 0 : volume;
@@ -73,7 +77,7 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
       void audioRef.current.play().then(() => {
         setIsPlaying(true);
       }).catch((e) => {
-        console.error("Audio playback error:", e);
+        console.error("오디오 재생 오류:", e);
       });
     }
   };
@@ -97,10 +101,18 @@ export function AmbiencePlayer({ theme, autoPlay = false }: Props) {
         variant="ghost"
         size="icon"
         onClick={togglePlay}
-        className="size-9 rounded-xl text-primary hover:bg-primary/10 transition-transform active:scale-95"
+        className={`size-9 rounded-xl transition-all active:scale-95 ${
+          isPlaying
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            : "text-primary hover:bg-primary/10"
+        }`}
         title={isPlaying ? "사운드 일시정지" : "사운드 재생"}
       >
-        {isPlaying ? <Pause className="size-4 fill-primary" /> : <Play className="size-4 fill-primary" />}
+        {isPlaying ? (
+          <Pause className="size-4 fill-current" />
+        ) : (
+          <Play className="size-4 fill-current" />
+        )}
       </Button>
 
       <div className="flex items-center gap-2 pr-2 border-r border-border/40">
