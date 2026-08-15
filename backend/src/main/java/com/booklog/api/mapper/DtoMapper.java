@@ -47,6 +47,16 @@ public final class DtoMapper {
         float progress = total > 0
                 ? Math.min(100f, (ub.getCurrentPage() * 100f) / total)
                 : 0f;
+
+        Integer remainingDays = null;
+        Integer dailyGoalPages = null;
+        if (ub.getTargetFinishedAt() != null) {
+            long days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), ub.getTargetFinishedAt());
+            remainingDays = (int) Math.max(1, days + 1);
+            int remainingPages = Math.max(0, total - (ub.getCurrentPage() != null ? ub.getCurrentPage() : 0));
+            dailyGoalPages = (int) Math.ceil((double) remainingPages / remainingDays);
+        }
+
         return new UserBookDto(
                 ub.getId(),
                 toBookDto(ub.getBook()),
@@ -59,6 +69,9 @@ public final class DtoMapper {
                 ub.getOneLiner(),
                 ub.getStartedAt(),
                 ub.getFinishedAt(),
+                ub.getTargetFinishedAt(),
+                remainingDays,
+                dailyGoalPages,
                 parseTags(ub.getTags()),
                 ub.getVisibility(),
                 ub.getUpdatedAt()

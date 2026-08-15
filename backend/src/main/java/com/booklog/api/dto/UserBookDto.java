@@ -19,6 +19,9 @@ public record UserBookDto(
         String oneLiner,
         LocalDate startedAt,
         LocalDate finishedAt,
+        LocalDate targetFinishedAt,
+        Integer remainingDays,
+        Integer dailyGoalPages,
         java.util.List<String> tags,
         Visibility visibility,
         Instant updatedAt

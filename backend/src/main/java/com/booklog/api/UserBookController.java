@@ -137,6 +137,7 @@ public class UserBookController {
         if (request.oneLiner() != null) ub.setOneLiner(request.oneLiner());
         if (request.startedAt() != null) ub.setStartedAt(request.startedAt());
         if (request.finishedAt() != null) ub.setFinishedAt(request.finishedAt());
+        if (request.targetFinishedAt() != null) ub.setTargetFinishedAt(request.targetFinishedAt());
         if (request.tags() != null) ub.setTags(toJson(request.tags()));
 
         UserBook saved = userBookRepository.save(ub);

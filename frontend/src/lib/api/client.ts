@@ -295,3 +295,80 @@ export async function getHeatmap(): Promise<HeatmapDay[]> {
   if (USE_MOCK) return mockHeatmapDays;
   return fetchApi<HeatmapDay[]>("/stats/heatmap");
 }
+
+export async function getHabitSummary(): Promise<import("@/types").HabitSummary> {
+  if (USE_MOCK) {
+    return {
+      currentStreak: 3,
+      longestStreak: 7,
+      todayGoalPages: 18,
+      todayReadPages: 0,
+      todayCompleted: false,
+      totalFocusMinutes: 150,
+      recentActiveDates: [],
+    };
+  }
+  return fetchApi<import("@/types").HabitSummary>("/habit/summary");
+}
+
+export async function completeFocusSession(data: import("@/types").CompleteFocusSessionRequest): Promise<import("@/types").HabitSummary> {
+  if (USE_MOCK) {
+    return {
+      currentStreak: 4,
+      longestStreak: 7,
+      todayGoalPages: 18,
+      todayReadPages: 18,
+      todayCompleted: true,
+      totalFocusMinutes: 175,
+      recentActiveDates: [],
+    };
+  }
+  return fetchApi<import("@/types").HabitSummary>("/focus/complete", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getFocusRooms(): Promise<import("@/types").FocusRoom[]> {
+  if (USE_MOCK) {
+    return [
+      {
+        roomId: "rain",
+        name: "빗소리 서재",
+        description: "창밖으로 떨어지는 빗소리와 함께 깊이 몰입하는 시간",
+        theme: "rain",
+        icon: "CloudRain",
+        participantCount: 4,
+        participants: [],
+      },
+      {
+        roomId: "cafe",
+        name: "심야 카페",
+        description: "은은한 재즈와 따뜻한 화이트 노이즈가 머무는 공간",
+        theme: "cafe",
+        icon: "Coffee",
+        participantCount: 6,
+        participants: [],
+      },
+      {
+        roomId: "forest",
+        name: "자연의 숲",
+        description: "상쾌한 바람 소리와 함께 마음을 차분히 가라앉히는 서재",
+        theme: "forest",
+        icon: "Trees",
+        participantCount: 2,
+        participants: [],
+      },
+    ];
+  }
+  return fetchApi<import("@/types").FocusRoom[]>("/focus/rooms");
+}
+
+export async function getFocusRoom(roomId: string): Promise<import("@/types").FocusRoom> {
+  if (USE_MOCK) {
+    const rooms = await getFocusRooms();
+    return rooms.find((r) => r.roomId === roomId) ?? rooms[0];
+  }
+  return fetchApi<import("@/types").FocusRoom>(`/focus/rooms/${roomId}`);
+}
+

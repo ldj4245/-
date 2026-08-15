@@ -12,6 +12,7 @@ import {
   LibraryBig,
   LogOut,
   Settings,
+  Timer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ import { fetchApi } from "@/lib/api/client";
 
 const navItems = [
   { href: "/", label: "오늘", icon: Home },
+  { href: "/focus", label: "독서실", icon: Timer },
   { href: "/library", label: "서재", icon: LibraryBig },
   { href: "/search", label: "발견", icon: Compass },
   { href: "/collections", label: "컬렉션", icon: FolderOpen },

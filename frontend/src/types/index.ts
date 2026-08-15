@@ -35,6 +35,9 @@ export interface UserBook {
   oneLiner?: string;
   startedAt?: string;
   finishedAt?: string;
+  targetFinishedAt?: string;
+  remainingDays?: number;
+  dailyGoalPages?: number;
   tags: string[];
   visibility: Visibility;
   updatedAt: string;
@@ -85,6 +88,45 @@ export interface HeatmapDay {
   count: number;
 }
 
+export interface HabitSummary {
+  currentStreak: number;
+  longestStreak: number;
+  todayGoalPages: number;
+  todayReadPages: number;
+  todayCompleted: boolean;
+  totalFocusMinutes: number;
+  recentActiveDates: string[];
+}
+
+export interface FocusParticipant {
+  sessionId: string;
+  userId: number;
+  nickname: string;
+  profileImageUrl?: string;
+  currentBookTitle?: string;
+  currentBookCover?: string;
+  focusMinutes: number;
+  status: "FOCUSING" | "RESTING";
+}
+
+export interface FocusRoom {
+  roomId: string;
+  name: string;
+  description: string;
+  theme: "rain" | "cafe" | "forest";
+  icon: string;
+  participantCount: number;
+  participants: FocusParticipant[];
+}
+
+export interface CompleteFocusSessionRequest {
+  userBookId?: number;
+  targetPage?: number;
+  readPages?: number;
+  sessionMinutes?: number;
+  noteContent?: string;
+}
+
 export interface CreateUserBookRequest {
   bookId?: number;
   book?: Partial<Book>;
@@ -100,6 +142,7 @@ export interface UpdateUserBookRequest {
   oneLiner?: string;
   startedAt?: string;
   finishedAt?: string;
+  targetFinishedAt?: string;
   tags?: string[];
 }
 
@@ -112,3 +155,4 @@ export interface CreateCollectionRequest {
   name: string;
   description?: string;
 }
+

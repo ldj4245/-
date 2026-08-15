@@ -40,6 +40,7 @@ public final class RequestDtos {
             String oneLiner,
             LocalDate startedAt,
             LocalDate finishedAt,
+            LocalDate targetFinishedAt,
             List<String> tags
     ) {
     }

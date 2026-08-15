@@ -25,7 +25,9 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReadingHeatmap } from "@/components/stats/ReadingHeatmap";
 import { YearlyRing } from "@/components/stats/YearlyRing";
+import { HabitStreakWidget } from "@/components/stats/HabitStreakWidget";
 import {
+  getHabitSummary,
   getHeatmap,
   getMonthlyStats,
   getStatsSummary,
@@ -35,6 +37,7 @@ import {
 import { useLoggedIn } from "@/lib/use-auth";
 import { statusColors, statusLabels } from "@/lib/labels";
 import type {
+  HabitSummary,
   HeatmapDay,
   MonthlyStat,
   PageNote,
@@ -58,6 +61,7 @@ export default function HomePage() {
 }
 
 function TodayDashboard() {
+  const [habit, setHabit] = useState<HabitSummary | null>(null);
   const [summary, setSummary] = useState<StatsSummary | null>(null);
   const [monthly, setMonthly] = useState<MonthlyStat[]>([]);
   const [heatmap, setHeatmap] = useState<HeatmapDay[]>([]);
@@ -67,11 +71,13 @@ function TodayDashboard() {
 
   useEffect(() => {
     void Promise.all([
+      getHabitSummary(),
       getStatsSummary(),
       getMonthlyStats(),
       getHeatmap(),
       listUserBooks({ sort: "recent" }),
-    ]).then(async ([statsSummary, monthlyStats, heatmapDays, userBooks]) => {
+    ]).then(async ([habitSummary, statsSummary, monthlyStats, heatmapDays, userBooks]) => {
+      setHabit(habitSummary);
       setSummary(statsSummary);
       setMonthly(monthlyStats);
       setHeatmap(heatmapDays);
@@ -116,6 +122,7 @@ function TodayDashboard() {
       </header>
 
       {loading ? <HomeSkeleton /> : <HomeContent
+        habit={habit}
         summary={summary}
         monthly={monthly}
         heatmap={heatmap}
@@ -131,6 +138,7 @@ function TodayDashboard() {
 function HomeSkeleton() {
   return (
     <div className="space-y-10 pb-10">
+      <Skeleton className="h-28 w-full rounded-3xl" />
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="overflow-hidden rounded-2xl border border-border/40 bg-card/60 backdrop-blur-xl shadow-xl shadow-primary/5">
           <div className="grid h-full gap-0 md:grid-cols-[220px_minmax(0,1fr)]">
@@ -207,8 +215,9 @@ function HomeSkeleton() {
 }
 
 function HomeContent({
-  summary, monthly, heatmap, currentBook, waitingBooks, finishedBooks, recentNotes
+  habit, summary, monthly, heatmap, currentBook, waitingBooks, finishedBooks, recentNotes
 }: {
+  habit: HabitSummary | null;
   summary: StatsSummary | null;
   monthly: MonthlyStat[];
   heatmap: HeatmapDay[];
@@ -219,6 +228,9 @@ function HomeContent({
 }) {
   return (
     <div className="space-y-10 pb-10">
+      {/* 스마트 독서 습관 플래너 위젯 */}
+      <HabitStreakWidget habit={habit} />
+
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.75fr)]">
         <div className="overflow-hidden rounded-2xl border border-border/40 bg-card/60 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-slide-up delay-100">
           {currentBook ? (

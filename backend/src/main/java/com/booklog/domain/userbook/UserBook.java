@@ -28,7 +28,7 @@ public class UserBook {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "book_id", nullable = false)
     private Book book;
 
@@ -56,6 +56,9 @@ public class UserBook {
 
     @Column(name = "finished_at")
     private LocalDate finishedAt;
+
+    @Column(name = "target_finished_at")
+    private LocalDate targetFinishedAt;
 
     @Column(columnDefinition = "JSON")
     private String tags;

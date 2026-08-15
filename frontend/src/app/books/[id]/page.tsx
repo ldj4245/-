@@ -250,9 +250,32 @@ export default function BookDetailPage({
                   <span className="text-sm font-medium text-muted-foreground">쪽</span>
                 </div>
                 <Progress value={ub.progressPercent} className="h-2 bg-muted/60 mt-1" />
+
+                {/* 목표 완독일 및 하루 권장 분량 설정 */}
+                <div className="pt-2 space-y-1.5 border-t border-border/40 text-left">
+                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
+                    <span>목표 완독일</span>
+                    {ub.dailyGoalPages ? (
+                      <span className="text-primary font-bold">
+                        하루 {ub.dailyGoalPages}쪽 권장 ({ub.remainingDays}일 남음)
+                      </span>
+                    ) : null}
+                  </div>
+                  <Input
+                    type="date"
+                    className="h-9 text-xs bg-background/50 border-border/50 rounded-lg shadow-sm"
+                    value={ub.targetFinishedAt ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value || undefined;
+                      setUb({ ...ub, targetFinishedAt: val });
+                      void patch({ targetFinishedAt: val });
+                    }}
+                  />
+                </div>
+
                 <Button
                   variant="outline"
-                  className="w-full gap-2 rounded-xl"
+                  className="w-full gap-2 rounded-xl mt-2"
                   onClick={() => setOpenCollection(true)}
                 >
                   <FolderPlus className="size-4" />
